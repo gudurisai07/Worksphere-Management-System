@@ -15,47 +15,30 @@ import {
   loginWithGoogle,
 } from './services/authService'
 
-// Persistent space background that stays across all pages
+// Persistent refined aurora background across all pages
 function SpaceBg() {
-  const stars = Array.from({ length: 130 }, (_, i) => ({
-    id: i,
-    top: `${Math.random() * 100}%`,
-    left: `${Math.random() * 100}%`,
-    size: Math.random() * 3 + 1,
-    delay: `${Math.random() * 5}s`,
-    duration: `${2 + Math.random() * 4}s`,
-    color: ['#a78bfa', '#60a5fa', '#34d399', '#f472b6', '#fbbf24', '#ffffff'][
-      Math.floor(Math.random() * 6)
-    ],
-  }))
   const orbs = [
-    { color: '#8b5cf6', size: 320, top: '5%',  left: '3%',  delay: '0s',   dur: '8s'  },
-    { color: '#2563eb', size: 220, top: '55%', left: '78%', delay: '2s',   dur: '10s' },
-    { color: '#06b6d4', size: 260, top: '25%', left: '82%', delay: '1s',   dur: '12s' },
-    { color: '#d946ef', size: 190, top: '70%', left: '12%', delay: '3s',   dur: '9s'  },
-    { color: '#10b981', size: 160, top: '2%',  left: '48%', delay: '1.5s', dur: '11s' },
-    { color: '#f59e0b', size: 140, top: '45%', left: '35%', delay: '4s',   dur: '13s' },
+    { color: '#6366f1', size: 420, top: '-8%', left: '-6%', delay: '0s', dur: '14s' },
+    { color: '#06b6d4', size: 360, top: '52%', left: '72%', delay: '2s', dur: '16s' },
+    { color: '#8b5cf6', size: 300, top: '18%', left: '76%', delay: '1s', dur: '18s' },
+    { color: '#0ea5e9', size: 260, top: '68%', left: '8%', delay: '3s', dur: '15s' },
   ]
   return (
     <div className="global-space-bg" aria-hidden="true">
       {orbs.map((o, i) => (
-        <div key={i} className="space-orb" style={{
-          width: o.size, height: o.size,
-          top: o.top, left: o.left,
-          background: o.color,
-          animationDelay: o.delay,
-          animationDuration: o.dur,
-        }} />
-      ))}
-      {stars.map((s) => (
-        <div key={s.id} className="star-particle" style={{
-          top: s.top, left: s.left,
-          width: s.size, height: s.size,
-          background: s.color,
-          animationDelay: s.delay,
-          animationDuration: s.duration,
-          boxShadow: `0 0 ${s.size * 3}px ${s.color}`,
-        }} />
+        <div
+          key={i}
+          className="space-orb"
+          style={{
+            width: o.size,
+            height: o.size,
+            top: o.top,
+            left: o.left,
+            background: o.color,
+            animationDelay: o.delay,
+            animationDuration: o.dur,
+          }}
+        />
       ))}
       <div className="space-grid-overlay" />
     </div>

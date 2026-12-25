@@ -17,6 +17,7 @@ export default function LoginView({
 
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false)
   const [managerList, setManagerList] = useState([])
   const [displayPhoto, setDisplayPhoto] = useState(() => {
@@ -144,7 +145,8 @@ export default function LoginView({
               />
             </div>
           </div>
-          <h2>Manager Login</h2>
+          <h2>Welcome Back</h2>
+          <p className="auth-subtitle">Sign in to your WorkSphere manager workspace</p>
         </div>
 
         {error && (
@@ -178,17 +180,28 @@ export default function LoginView({
             <label htmlFor="mgr-login-pass">
               Password <span className="required">*</span>
             </label>
-            <input
-              id="mgr-login-pass"
-              type="password"
-              placeholder="Enter your password"
-              value={managerForm.password}
-              onChange={(e) =>
-                setManagerForm({ ...managerForm, password: e.target.value })
-              }
-              disabled={submitting}
-              autoComplete="current-password"
-            />
+            <div className="input-with-action">
+              <input
+                id="mgr-login-pass"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter your password"
+                value={managerForm.password}
+                onChange={(e) =>
+                  setManagerForm({ ...managerForm, password: e.target.value })
+                }
+                disabled={submitting}
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="input-eye-btn"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                tabIndex={-1}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
 
           <button
@@ -196,7 +209,7 @@ export default function LoginView({
             className="btn btn-primary btn-block"
             disabled={submitting}
           >
-            {submitting ? 'Signing in...' : 'Sign In'}
+            {submitting ? 'Signing in...' : 'Sign In to Workspace'}
           </button>
         </form>
 

@@ -47,6 +47,8 @@ export default function ManagerRegister({
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false)
   const [profilePic, setProfilePic] = useState('')
   const [uploadingImage, setUploadingImage] = useState(false)
@@ -249,10 +251,10 @@ export default function ManagerRegister({
   }
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
+    <div className="auth-container auth-container-wide">
+      <div className="auth-card auth-card-wide">
         <div className="auth-header">
-          {/* WhatsApp / Facebook style Circular Profile Photo with '+' edit badge */}
+          {/* Interactive Circular Profile Photo Uploader */}
           <div className="manager-avatar-uploader">
             <div
               className={`manager-avatar-circle ${uploadingImage ? 'is-uploading' : ''} ${errors.profilePic ? 'has-avatar-error' : ''}`}
@@ -267,6 +269,9 @@ export default function ManagerRegister({
                 alt="Manager Profile"
                 className="manager-avatar-preview"
               />
+              <span className="avatar-edit-overlay" aria-hidden="true">
+                {profilePic ? 'Change' : '+ Photo'}
+              </span>
             </div>
 
             <input
@@ -288,7 +293,7 @@ export default function ManagerRegister({
                 </button>
               ) : (
                 <span className="avatar-hint-text">
-                  {uploadingImage ? 'Uploading image...' : 'Click circle to upload photo *'}
+                  {uploadingImage ? 'Uploading image...' : 'Upload profile photo *'}
                 </span>
               )}
             </div>
@@ -299,7 +304,8 @@ export default function ManagerRegister({
             )}
           </div>
 
-          <h2>Manager Registration</h2>
+          <h2>Create Manager Account</h2>
+          <p className="auth-subtitle">Set up your profile to manage teams and employee records</p>
         </div>
 
         {serverError && (
@@ -309,125 +315,125 @@ export default function ManagerRegister({
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          {/* Point 2: Label: Full Name *, placeholder: name */}
-          <div className={`form-group ${errors.name ? 'has-error' : ''}`}>
-            <label htmlFor="reg-name">
-              Full Name <span className="required">*</span>
-            </label>
-            <input
-              id="reg-name"
-              name="name"
-              type="text"
-              placeholder="name"
-              value={formData.name}
-              onChange={handleChange}
-              disabled={submitting}
-              autoComplete="name"
-            />
-            {errors.name && <p className="field-error">{errors.name}</p>}
+          <div className="form-row-2">
+            <div className={`form-group ${errors.name ? 'has-error' : ''}`}>
+              <label htmlFor="reg-name">
+                Full Name <span className="required">*</span>
+              </label>
+              <input
+                id="reg-name"
+                name="name"
+                type="text"
+                placeholder="e.g. Sai Satya"
+                value={formData.name}
+                onChange={handleChange}
+                disabled={submitting}
+                autoComplete="name"
+              />
+              {errors.name && <p className="field-error">{errors.name}</p>}
+            </div>
+
+            <div className={`form-group ${errors.gmail ? 'has-error' : ''}`}>
+              <label htmlFor="reg-gmail">
+                Email Address <span className="required">*</span>
+              </label>
+              <input
+                id="reg-gmail"
+                name="gmail"
+                type="email"
+                placeholder="manager@company.com"
+                value={formData.gmail}
+                onChange={handleChange}
+                disabled={submitting}
+                autoComplete="email"
+              />
+              {errors.gmail && <p className="field-error">{errors.gmail}</p>}
+            </div>
           </div>
 
-          {/* Point 2: Label: Email *, placeholder: example@gmail.com */}
-          <div className={`form-group ${errors.gmail ? 'has-error' : ''}`}>
-            <label htmlFor="reg-gmail">
-              Email <span className="required">*</span>
-            </label>
-            <input
-              id="reg-gmail"
-              name="gmail"
-              type="email"
-              placeholder="example@gmail.com"
-              value={formData.gmail}
-              onChange={handleChange}
-              disabled={submitting}
-              autoComplete="email"
-            />
-            {errors.gmail && <p className="field-error">{errors.gmail}</p>}
+          <div className="form-row-2">
+            <div className={`form-group ${errors.phoneno ? 'has-error' : ''}`}>
+              <label htmlFor="reg-phone">
+                Phone Number <span className="required">*</span>
+              </label>
+              <input
+                id="reg-phone"
+                name="phoneno"
+                type="tel"
+                placeholder="10-digit mobile number"
+                value={formData.phoneno}
+                onChange={handleChange}
+                disabled={submitting}
+                maxLength={10}
+              />
+              {errors.phoneno && <p className="field-error">{errors.phoneno}</p>}
+            </div>
+
+            <div className={`form-group ${errors.salary ? 'has-error' : ''}`}>
+              <label htmlFor="reg-salary">
+                Monthly Salary (₹) <span className="required">*</span>
+              </label>
+              <input
+                id="reg-salary"
+                name="salary"
+                type="number"
+                placeholder="e.g. 95000"
+                value={formData.salary}
+                onChange={handleChange}
+                disabled={submitting}
+              />
+              {errors.salary && <p className="field-error">{errors.salary}</p>}
+            </div>
           </div>
 
-          {/* Phone Number Label */}
-          <div className={`form-group ${errors.phoneno ? 'has-error' : ''}`}>
-            <label htmlFor="reg-phone">
-              Phone Number <span className="required">*</span>
-            </label>
-            <input
-              id="reg-phone"
-              name="phoneno"
-              type="tel"
-              placeholder="10 digit phone number"
-              value={formData.phoneno}
-              onChange={handleChange}
-              disabled={submitting}
-              maxLength={10}
-            />
-            {errors.phoneno && <p className="field-error">{errors.phoneno}</p>}
-          </div>
+          <div className="form-row-2">
+            <div className={`form-group ${errors.sector ? 'has-error' : ''}`}>
+              <label htmlFor="reg-sector">
+                Industry Sector <span className="required">*</span>
+              </label>
+              <select
+                id="reg-sector"
+                name="sector"
+                value={formData.sector}
+                onChange={handleChange}
+                disabled={submitting}
+              >
+                <option value="">Select Sector (IT / NON-IT)</option>
+                <option value="IT">IT</option>
+                <option value="NON-IT">NON-IT</option>
+              </select>
+              {errors.sector && <p className="field-error">{errors.sector}</p>}
+            </div>
 
-          {/* Point 8: Manager Salary Field */}
-          <div className={`form-group ${errors.salary ? 'has-error' : ''}`}>
-            <label htmlFor="reg-salary">
-              Salary (₹) <span className="required">*</span>
-            </label>
-            <input
-              id="reg-salary"
-              name="salary"
-              type="number"
-              placeholder="e.g. 95000"
-              value={formData.salary}
-              onChange={handleChange}
-              disabled={submitting}
-            />
-            {errors.salary && <p className="field-error">{errors.salary}</p>}
-          </div>
-
-          {/* Point 3: Label: Sector (IT or NON-IT) * */}
-          <div className={`form-group ${errors.sector ? 'has-error' : ''}`}>
-            <label htmlFor="reg-sector">
-              Sector (IT or NON-IT) <span className="required">*</span>
-            </label>
-            <select
-              id="reg-sector"
-              name="sector"
-              value={formData.sector}
-              onChange={handleChange}
-              disabled={submitting}
-            >
-              <option value="">-- Select Sector --</option>
-              <option value="IT">IT</option>
-              <option value="NON-IT">NON-IT</option>
-            </select>
-            {errors.sector && <p className="field-error">{errors.sector}</p>}
-          </div>
-
-          {/* Point 4 & Point 9: Label: Domain * (No Department, only Domain) */}
-          <div className={`form-group ${errors.department ? 'has-error' : ''}`}>
-            <label htmlFor="reg-dept">
-              Domain <span className="required">*</span>
-            </label>
-            <select
-              id="reg-dept"
-              name="department"
-              value={formData.department}
-              onChange={handleChange}
-              disabled={submitting || !formData.sector}
-            >
-              {!formData.sector ? (
-                <option value="">-- Please Select Sector First --</option>
-              ) : formData.sector === 'IT' ? (
-                IT_DOMAINS.map((domain) => (
-                  <option key={domain} value={domain}>
-                    {domain}
-                  </option>
-                ))
-              ) : (
-                NON_IT_DOMAINS.map((domain) => (
-                  <option key={domain} value={domain}>
-                    {domain}
-                  </option>
-                ))
-              )}
-            </select>
-            {errors.department && <p className="field-error">{errors.department}</p>}
+            <div className={`form-group ${errors.department ? 'has-error' : ''}`}>
+              <label htmlFor="reg-dept">
+                Specialization Domain <span className="required">*</span>
+              </label>
+              <select
+                id="reg-dept"
+                name="department"
+                value={formData.department}
+                onChange={handleChange}
+                disabled={submitting || !formData.sector}
+              >
+                {!formData.sector ? (
+                  <option value="">Select sector first</option>
+                ) : formData.sector === 'IT' ? (
+                  IT_DOMAINS.map((domain) => (
+                    <option key={domain} value={domain}>
+                      {domain}
+                    </option>
+                  ))
+                ) : (
+                  NON_IT_DOMAINS.map((domain) => (
+                    <option key={domain} value={domain}>
+                      {domain}
+                    </option>
+                  ))
+                )}
+              </select>
+              {errors.department && <p className="field-error">{errors.department}</p>}
+            </div>
           </div>
 
           <div className="form-row-2">
@@ -435,16 +441,27 @@ export default function ManagerRegister({
               <label htmlFor="reg-password">
                 Password <span className="required">*</span>
               </label>
-              <input
-                id="reg-password"
-                name="password"
-                type="password"
-                placeholder="At least 4 chars"
-                value={formData.password}
-                onChange={handleChange}
-                disabled={submitting}
-                autoComplete="new-password"
-              />
+              <div className="input-with-action">
+                <input
+                  id="reg-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Min. 4 characters"
+                  value={formData.password}
+                  onChange={handleChange}
+                  disabled={submitting}
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className="input-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={-1}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
               {errors.password && (
                 <p className="field-error">{errors.password}</p>
               )}
@@ -456,16 +473,27 @@ export default function ManagerRegister({
               <label htmlFor="reg-confirm">
                 Confirm Password <span className="required">*</span>
               </label>
-              <input
-                id="reg-confirm"
-                name="confirmPassword"
-                type="password"
-                placeholder="Re-enter password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                disabled={submitting}
-                autoComplete="new-password"
-              />
+              <div className="input-with-action">
+                <input
+                  id="reg-confirm"
+                  name="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder="Re-enter password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  disabled={submitting}
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className="input-eye-btn"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={-1}
+                >
+                  {showConfirmPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
               {errors.confirmPassword && (
                 <p className="field-error">{errors.confirmPassword}</p>
               )}
@@ -477,7 +505,7 @@ export default function ManagerRegister({
             className="btn btn-primary btn-block"
             disabled={submitting}
           >
-            {submitting ? 'Registering...' : 'Register as Manager'}
+            {submitting ? 'Creating Account...' : 'Create Manager Account'}
           </button>
         </form>
 

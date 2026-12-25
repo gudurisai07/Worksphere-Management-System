@@ -8,5 +8,11 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true, // fail loudly instead of silently switching to 5174 (which CORS would block)
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:7777',
+        changeOrigin: true,
+      },
+    },
   },
 })

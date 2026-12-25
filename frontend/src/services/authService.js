@@ -2,6 +2,24 @@ import api from '../api/axiosConfig'
 
 const SESSION_STORAGE_KEY = 'ems_active_session'
 
+function extractAuthError(err, fallbackMsg) {
+  const status = err?.response?.status
+  const hasJsonBody = err?.response?.data && typeof err.response.data === 'object'
+  if (
+    !err?.response ||
+    err?.code === 'ERR_NETWORK' ||
+    status === 502 ||
+    status === 503 ||
+    (status === 500 && !hasJsonBody)
+  ) {
+    return 'Cannot connect to the backend server (port 7777). Please start the Spring Boot backend first.'
+  }
+  if (err?.code === 'ECONNABORTED') {
+    return 'Server request timed out. Please try again.'
+  }
+  return err.response?.data?.message || err.message || fallbackMsg
+}
+
 // Fetch all managers directly from MySQL database table `managers`
 export async function getAllManagers() {
   try {
@@ -22,8 +40,7 @@ export async function deleteAllManagers() {
     await api.delete('/api/managers/deleteall')
     return []
   } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to delete all managers from database.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Failed to delete all managers from database.'))
   }
 }
 
@@ -44,8 +61,7 @@ export async function registerManager({ name, gmail, phoneno, salary, sector, de
     })
     return res.data
   } catch (err) {
-    const msg = err.response?.data?.message || err.message || 'Registration failed.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Registration failed.'))
   }
 }
 
@@ -78,8 +94,7 @@ export async function loginManager(emailOrName, password) {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
     return session
   } catch (err) {
-    const msg = err.response?.data?.message || 'Invalid manager credentials.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Invalid manager credentials.'))
   }
 }
 
@@ -113,8 +128,7 @@ export async function loginWithGoogle({ name, email }) {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
     return session
   } catch (err) {
-    const msg = err.response?.data?.message || 'Google authentication failed.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Google authentication failed.'))
   }
 }
 
@@ -142,8 +156,7 @@ export async function loginHR(username, password) {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
     return session
   } catch (err) {
-    const msg = err.response?.data?.message || 'Invalid HR admin credentials. (admin / admin)'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Invalid HR admin credentials. (admin / admin)'))
   }
 }
 
@@ -159,8 +172,7 @@ export async function promoteManager(mid, { sector, department, position, rankin
     })
     return res.data
   } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to update manager position.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Failed to update manager position.'))
   }
 }
 
@@ -172,8 +184,7 @@ export async function updateManagerStatus(mid, status) {
     })
     return res.data
   } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to update manager status.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Failed to update manager status.'))
   }
 }
 
@@ -185,8 +196,7 @@ export async function updateManagerAvatar(mid, profilePic) {
     })
     return res.data
   } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to update profile photo.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Failed to update profile photo.'))
   }
 }
 
@@ -196,8 +206,7 @@ export async function deleteManager(mid) {
     await api.delete(`/api/managers/${mid}`)
     return await getAllManagers()
   } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to delete manager.'
-    throw new Error(msg)
+    throw new Error(extractAuthError(err, 'Failed to delete manager.'))
   }
 }
 
