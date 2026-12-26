@@ -9,13 +9,13 @@ import com.cloudinary.utils.ObjectUtils;
 @Configuration
 public class CloudinaryConfig {
 
-    @Value("${cloudinary.cloud_name:qoudkvb9}")
+    @Value("${cloudinary.cloud_name:}")
     private String cloudName;
 
-    @Value("${cloudinary.api_key:726187853611836}")
+    @Value("${cloudinary.api_key:}")
     private String apiKey;
 
-    @Value("${cloudinary.api_secret:po1ggpakAvTSHhNIw7IrCdllZws}")
+    @Value("${cloudinary.api_secret:}")
     private String apiSecret;
 
     @Bean

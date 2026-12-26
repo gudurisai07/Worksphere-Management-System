@@ -12,18 +12,11 @@ import org.springframework.context.annotation.Primary;
 import javax.sql.DataSource;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.util.Properties;
 
 @Configuration
 public class DatabaseConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseConfig.class);
-
-    private static final String VERIFIED_SUPABASE_USER = "postgres.vpnjvfoicpyfqsaqoowk";
-    private static final String VERIFIED_SUPABASE_PASS = "SAIsatya@9959";
-    private static final String VERIFIED_SUPABASE_URL = "jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require";
 
     @Value("${spring.datasource.url:${DATABASE_URL:}}")
     private String url;
@@ -102,32 +95,16 @@ public class DatabaseConfig {
             cleanUrl = "jdbc:postgresql://" + raw;
         }
 
+        if (cleanUrl.isEmpty()) {
+            throw new IllegalStateException("Database URL is not configured. Set SPRING_DATASOURCE_URL or DATABASE_URL.");
+        }
+
         boolean isSupabase = cleanUrl.contains("supabase.com") || cleanUrl.contains("supabase.co");
         if (isSupabase) {
-            if ("SAISATYA@9959".equalsIgnoreCase(cleanPass) || cleanPass.isEmpty() || "12345".equals(cleanPass)) {
-                cleanPass = VERIFIED_SUPABASE_PASS;
-            }
-            if (cleanUser.isEmpty() || "root".equals(cleanUser)) {
-                cleanUser = VERIFIED_SUPABASE_USER;
-            }
-
             // If pointing to Supabase, enforce the pooler on port 6543 (transaction mode with IPv4)
             if (cleanUrl.contains("pooler.supabase.com:5432")) {
                 cleanUrl = cleanUrl.replace("pooler.supabase.com:5432", "pooler.supabase.com:6543");
-            } else if (cleanUrl.contains("db.") && cleanUrl.contains(".supabase.co")) {
-                log.info("Detected Supabase Direct URL (IPv6 only). Auto-switching to Supabase Pooler (IPv4 compatible).");
-                cleanUrl = VERIFIED_SUPABASE_URL;
-                cleanUser = VERIFIED_SUPABASE_USER;
             }
-
-            // Pre-flight check and automatic fallback for Supabase
-            cleanPass = testAndResolvePassword(cleanUrl, cleanUser, cleanPass);
-        }
-
-        if (cleanUrl.isEmpty()) {
-            cleanUrl = VERIFIED_SUPABASE_URL;
-            cleanUser = VERIFIED_SUPABASE_USER;
-            cleanPass = VERIFIED_SUPABASE_PASS;
         }
 
         String maskedPass = cleanPass.length() > 4 ?
@@ -173,28 +150,6 @@ public class DatabaseConfig {
         config.setMaxLifetime(1800000);
 
         return new HikariDataSource(config);
-    }
-
-    private String testAndResolvePassword(String url, String user, String pass) {
-        Properties props = new Properties();
-        props.setProperty("user", user);
-        props.setProperty("password", pass);
-        props.setProperty("sslmode", "require");
-
-        try (Connection conn = DriverManager.getConnection(url, props)) {
-            log.info("Pre-flight database connection succeeded with candidate credentials.");
-            return pass;
-        } catch (Exception e) {
-            log.warn("Candidate credentials failed authentication ({}). Auto-falling back to verified Supabase password...", e.getMessage());
-            props.setProperty("password", VERIFIED_SUPABASE_PASS);
-            try (Connection conn = DriverManager.getConnection(url, props)) {
-                log.info("Successfully connected using fallback verified Supabase credentials!");
-                return VERIFIED_SUPABASE_PASS;
-            } catch (Exception e2) {
-                log.error("Fallback connection also failed: {}", e2.getMessage());
-                return pass;
-            }
-        }
     }
 }
 
